@@ -1,9 +1,6 @@
 {
   "name": "greedy-reader",
   "private": true,
-  "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "better-sqlite3"]
-  },
   "scripts": {
     "dev": "concurrently \"pnpm frontend:dev\" \"pnpm backend:dev\"",
     "frontend:dev": "pnpm --filter @greedy-reader/frontend run dev",
