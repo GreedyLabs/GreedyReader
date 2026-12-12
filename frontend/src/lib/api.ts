@@ -8,6 +8,8 @@ async function request<T>(
   options?: RequestInit,
 ): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
+    credentials: token ? 'same-origin' : 'include',
+    cache: 'no-store',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -26,6 +28,19 @@ async function request<T>(
 }
 
 type Token = string | null
+
+export const authentikApi = {
+  loginUrl: `${BASE_URL}/api/auth/authentik/login`,
+  getSession: (token: Token) => request<{
+    authentikEnabled: boolean
+    authenticated: boolean
+    linked: boolean
+  }>('/api/auth/session', token, { credentials: 'include' }),
+  link: (token: string) => request<{ authorizationUrl: string }>('/api/auth/authentik/link', token, {
+    method: 'POST', credentials: 'include',
+  }),
+  logout: () => request<undefined>('/api/auth/authentik/logout', null, { method: 'POST' }),
+}
 
 export const booksApi = {
   getAll: (token: Token) =>

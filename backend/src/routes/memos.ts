@@ -2,7 +2,6 @@ import { Router, type Request, type Response } from 'express'
 import { eq, and } from 'drizzle-orm'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
-import { getAuth } from '@clerk/express'
 import { db } from '../db/index.js'
 import { books, memos } from '../db/schema.js'
 
@@ -27,8 +26,8 @@ function getBook(bookId: string, userId: string) {
 
 // GET /api/v1/books/:bookId/memos
 memosRouter.get('/', (req: Request<BookParams>, res: Response) => {
-  const { userId } = getAuth(req)
-  if (!getBook(req.params.bookId, userId!)) {
+  const userId = res.locals.readerUserId as string
+  if (!getBook(req.params.bookId, userId)) {
     res.status(404).json({ message: '책을 찾을 수 없습니다' })
     return
   }
@@ -44,8 +43,8 @@ memosRouter.get('/', (req: Request<BookParams>, res: Response) => {
 
 // POST /api/v1/books/:bookId/memos
 memosRouter.post('/', (req: Request<BookParams>, res: Response) => {
-  const { userId } = getAuth(req)
-  if (!getBook(req.params.bookId, userId!)) {
+  const userId = res.locals.readerUserId as string
+  if (!getBook(req.params.bookId, userId)) {
     res.status(404).json({ message: '책을 찾을 수 없습니다' })
     return
   }
@@ -75,8 +74,8 @@ memosRouter.post('/', (req: Request<BookParams>, res: Response) => {
 
 // DELETE /api/v1/books/:bookId/memos/:id
 memosRouter.delete('/:id', (req: Request<MemoParams>, res: Response) => {
-  const { userId } = getAuth(req)
-  if (!getBook(req.params.bookId, userId!)) {
+  const userId = res.locals.readerUserId as string
+  if (!getBook(req.params.bookId, userId)) {
     res.status(404).json({ message: '책을 찾을 수 없습니다' })
     return
   }

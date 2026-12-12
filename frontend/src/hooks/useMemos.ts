@@ -1,10 +1,10 @@
-import { useAuth } from '@clerk/react'
+import { useReaderAuth } from '@/hooks/useReaderAuth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { memosApi } from '@/lib/api'
 import type { Memo } from '@/types'
 
 function useToken() {
-  const { getToken } = useAuth()
+  const { getToken } = useReaderAuth()
   return getToken
 }
 

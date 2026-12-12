@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core'
 
 export const books = sqliteTable('books', {
   id: text('id').primaryKey(),
@@ -32,6 +32,26 @@ export const memos = sqliteTable('memos', {
   highlight: text('highlight'), // 책에서 직접 인용한 원문
   page: integer('page'),
   createdAt: text('created_at').notNull(),
+})
+
+export const authentikIdentities = sqliteTable('authentik_identities', {
+  issuer: text('issuer').notNull(),
+  subject: text('subject').notNull(),
+  userId: text('user_id').notNull().unique(),
+}, (table) => ({ identity: primaryKey({ columns: [table.issuer, table.subject] }) }))
+
+export const authentikSessions = sqliteTable('authentik_sessions', {
+  tokenHash: text('token_hash').primaryKey(),
+  userId: text('user_id').notNull().references(() => authentikIdentities.userId, { onDelete: 'cascade' }),
+  expiresAt: integer('expires_at').notNull(),
+})
+
+export const authentikFlows = sqliteTable('authentik_flows', {
+  stateHash: text('state_hash').primaryKey(),
+  verifier: text('verifier').notNull(),
+  nonce: text('nonce').notNull(),
+  clerkUserId: text('clerk_user_id'),
+  expiresAt: integer('expires_at').notNull(),
 })
 
 export type Book = typeof books.$inferSelect

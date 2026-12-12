@@ -1,11 +1,13 @@
-import { ClerkProvider, SignIn, useAuth } from '@clerk/react'
-import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
+import { ClerkProvider, SignIn } from '@clerk/react'
+import { createBrowserRouter, RouterProvider, Navigate, useSearchParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from '@/components/Layout'
 import BooksPage from '@/pages/BooksPage'
 import BookDetailPage from '@/pages/BookDetailPage'
 import AIPage from '@/pages/AIPage'
 import StatsPage from '@/pages/StatsPage'
+import { ReaderAuthProvider, useReaderAuth } from '@/hooks/useReaderAuth'
+import { authentikApi } from '@/lib/api'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 1000 * 60 * 5, retry: 1 } },
@@ -13,7 +15,7 @@ const queryClient = new QueryClient({
 
 // 로그인 안 된 상태면 /sign-in 으로 보내는 래퍼
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isLoaded, isSignedIn } = useAuth()
+  const { isLoaded, isSignedIn } = useReaderAuth()
   if (!isLoaded) return (
     <div className="h-screen flex items-center justify-center text-gray-400">
       로딩 중...
@@ -23,14 +25,35 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+function SignInPage() {
+  const { authentikEnabled, authentikSession } = useReaderAuth()
+  const [params] = useSearchParams()
+  const failure = params.get('authentik_error')
+  if (authentikSession) return <Navigate to="/" replace />
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50 p-5">
+      {failure && (
+        <p role="alert" className="max-w-sm text-sm text-red-700">
+          {failure === 'link-required'
+            ? '기존 로그인으로 접속한 뒤 내 계정에서 Authentik을 연결해 주세요.'
+            : 'Authentik 로그인에 실패했습니다. 다시 시도해 주세요.'}
+        </p>
+      )}
+      {authentikEnabled && (
+        <a href={authentikApi.loginUrl} className="rounded-md gradient-brand px-5 py-2.5 text-sm font-medium text-white">
+          Authentik으로 로그인
+        </a>
+      )}
+      <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/" />
+    </div>
+  )
+}
+
 const router = createBrowserRouter([
   {
     path: '/sign-in/*',
-    element: (
-      <div className="h-screen flex items-center justify-center bg-gray-50">
-        <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/" />
-      </div>
-    ),
+    element: <SignInPage />,
   },
   {
     path: '/',
@@ -48,7 +71,9 @@ export default function App() {
   return (
     <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <ReaderAuthProvider>
+          <RouterProvider router={router} />
+        </ReaderAuthProvider>
       </QueryClientProvider>
     </ClerkProvider>
   )

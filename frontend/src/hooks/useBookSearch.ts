@@ -1,9 +1,9 @@
-import { useAuth } from '@clerk/react'
+import { useReaderAuth } from '@/hooks/useReaderAuth'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { searchApi } from '@/lib/api'
 
 export function useBookSearch(query: string) {
-  const { getToken } = useAuth()
+  const { getToken } = useReaderAuth()
   return useInfiniteQuery({
     queryKey: ['bookSearch', query],
     queryFn: async ({ pageParam }) => {

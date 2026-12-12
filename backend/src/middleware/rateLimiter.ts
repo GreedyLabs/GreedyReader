@@ -27,8 +27,7 @@ export function rateLimitMiddleware(options: RateLimitOptions) {
   const { limit, windowMs, keyPrefix = 'rl' } = options
 
   return (req: Request, res: Response, next: NextFunction) => {
-    // 추후 인증 미들웨어에서 req.user.id 를 쓸 수 있게 되면 교체
-    const userId = (req.headers['x-user-id'] as string) ?? req.ip ?? 'anonymous'
+    const userId = (res.locals.readerUserId as string | undefined) ?? req.ip ?? 'anonymous'
     const key = `${keyPrefix}:${userId}`
     const now = Date.now()
 

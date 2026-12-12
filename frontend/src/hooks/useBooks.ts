@@ -1,11 +1,11 @@
-import { useAuth } from '@clerk/react'
+import { useReaderAuth } from '@/hooks/useReaderAuth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { booksApi } from '@/lib/api'
 import type { Book } from '@/types'
 
 // getToken()은 캐시된 토큰을 반환하거나 만료 시 자동 갱신함
 function useToken() {
-  const { getToken } = useAuth()
+  const { getToken } = useReaderAuth()
   return getToken
 }
 

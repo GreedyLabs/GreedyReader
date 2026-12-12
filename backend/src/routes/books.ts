@@ -2,7 +2,6 @@ import { Router } from 'express'
 import { eq, and } from 'drizzle-orm'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
-import { getAuth } from '@clerk/express'
 import { db } from '../db/index.js'
 import { books } from '../db/schema.js'
 
@@ -27,23 +26,23 @@ const CreateBookSchema = z.object({
 const UpdateBookSchema = CreateBookSchema.partial()
 
 // GET /api/v1/books
-booksRouter.get('/', (req, res) => {
-  const { userId } = getAuth(req)
+booksRouter.get('/', (_req, res) => {
+  const userId = res.locals.readerUserId as string
   const result = db
     .select()
     .from(books)
-    .where(eq(books.userId, userId!))
+    .where(eq(books.userId, userId))
     .all()
   res.json({ data: result })
 })
 
 // GET /api/v1/books/:id
 booksRouter.get('/:id', (req, res) => {
-  const { userId } = getAuth(req)
+  const userId = res.locals.readerUserId as string
   const book = db
     .select()
     .from(books)
-    .where(and(eq(books.id, req.params.id), eq(books.userId, userId!)))
+    .where(and(eq(books.id, req.params.id), eq(books.userId, userId)))
     .get()
 
   if (!book) {
@@ -55,7 +54,7 @@ booksRouter.get('/:id', (req, res) => {
 
 // POST /api/v1/books
 booksRouter.post('/', (req, res) => {
-  const { userId } = getAuth(req)
+  const userId = res.locals.readerUserId as string
   const parsed = CreateBookSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ message: '유효하지 않은 데이터', errors: parsed.error.flatten() })
@@ -65,7 +64,7 @@ booksRouter.post('/', (req, res) => {
   const now = new Date().toISOString()
   const book = db
     .insert(books)
-    .values({ id: randomUUID(), userId: userId!, ...parsed.data, createdAt: now, updatedAt: now })
+    .values({ id: randomUUID(), userId, ...parsed.data, createdAt: now, updatedAt: now })
     .returning()
     .get()
 
@@ -74,11 +73,11 @@ booksRouter.post('/', (req, res) => {
 
 // PATCH /api/v1/books/:id
 booksRouter.patch('/:id', (req, res) => {
-  const { userId } = getAuth(req)
+  const userId = res.locals.readerUserId as string
   const existing = db
     .select()
     .from(books)
-    .where(and(eq(books.id, req.params.id), eq(books.userId, userId!)))
+    .where(and(eq(books.id, req.params.id), eq(books.userId, userId)))
     .get()
 
   if (!existing) {
@@ -104,11 +103,11 @@ booksRouter.patch('/:id', (req, res) => {
 
 // DELETE /api/v1/books/:id
 booksRouter.delete('/:id', (req, res) => {
-  const { userId } = getAuth(req)
+  const userId = res.locals.readerUserId as string
   const existing = db
     .select()
     .from(books)
-    .where(and(eq(books.id, req.params.id), eq(books.userId, userId!)))
+    .where(and(eq(books.id, req.params.id), eq(books.userId, userId)))
     .get()
 
   if (!existing) {

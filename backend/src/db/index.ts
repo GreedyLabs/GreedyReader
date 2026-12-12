@@ -38,6 +38,27 @@ sqlite.exec(`
     page INTEGER,
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS authentik_identities (
+    issuer TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    user_id TEXT NOT NULL UNIQUE,
+    PRIMARY KEY (issuer, subject)
+  );
+
+  CREATE TABLE IF NOT EXISTS authentik_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES authentik_identities(user_id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS authentik_flows (
+    state_hash TEXT PRIMARY KEY,
+    verifier TEXT NOT NULL,
+    nonce TEXT NOT NULL,
+    clerk_user_id TEXT,
+    expires_at INTEGER NOT NULL
+  );
 `)
 
 // 컬럼 추가 마이그레이션 (이미 존재하면 무시)
