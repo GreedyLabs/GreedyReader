@@ -16,4 +16,5 @@ RUN --mount=type=secret,id=build_env,target=/repo/frontend/.env \
 FROM nginx:1.27-alpine AS runtime
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/frontend/dist /usr/share/nginx/html
+COPY --chmod=0755 frontend/docker-entrypoint.sh /docker-entrypoint.d/40-greedyreader-config.sh
 EXPOSE 80

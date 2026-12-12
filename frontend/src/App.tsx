@@ -26,7 +26,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function SignInPage() {
-  const { authentikEnabled, authentikSession } = useReaderAuth()
+  const { authentikEnabled, authentikSession, authentikUnavailable, clerkDelayed } = useReaderAuth()
   const [params] = useSearchParams()
   const failure = params.get('authentik_error')
   if (authentikSession) return <Navigate to="/" replace />
@@ -45,7 +45,15 @@ function SignInPage() {
           Authentik으로 로그인
         </a>
       )}
-      <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/" />
+      {(authentikUnavailable || clerkDelayed) && (
+        <div role="status" className="max-w-sm space-y-2 text-center text-sm text-gray-700">
+          <p>{clerkDelayed ? '기존 로그인 화면을 불러오는 데 시간이 걸리고 있습니다.' : 'Authentik 연결 상태를 확인할 수 없습니다.'}</p>
+          <button type="button" onClick={() => window.location.reload()} className="font-medium text-violet-700 underline">
+            다시 시도
+          </button>
+        </div>
+      )}
+      {!clerkDelayed && <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/" />}
     </div>
   )
 }
@@ -68,8 +76,13 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
+  const publishableKey = window.greedyReaderConfig?.clerkPublishableKey || import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+  if (!publishableKey) {
+    return <p role="alert" className="p-6 text-center">로그인 설정을 불러올 수 없습니다. 새로고침한 뒤 다시 시도해 주세요.</p>
+  }
+
   return (
-    <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}>
+    <ClerkProvider publishableKey={publishableKey}>
       <QueryClientProvider client={queryClient}>
         <ReaderAuthProvider>
           <RouterProvider router={router} />

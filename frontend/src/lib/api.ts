@@ -31,11 +31,19 @@ type Token = string | null
 
 export const authentikApi = {
   loginUrl: `${BASE_URL}/api/auth/authentik/login`,
-  getSession: (token: Token) => request<{
-    authentikEnabled: boolean
-    authenticated: boolean
-    linked: boolean
-  }>('/api/auth/session', token, { credentials: 'include' }),
+  getSession: async (token: Token) => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 5000)
+    try {
+      return await request<{
+        authentikEnabled: boolean
+        authenticated: boolean
+        linked: boolean
+      }>('/api/auth/session', token, { credentials: 'include', signal: controller.signal })
+    } finally {
+      clearTimeout(timer)
+    }
+  },
   link: (token: string) => request<{ authorizationUrl: string }>('/api/auth/authentik/link', token, {
     method: 'POST', credentials: 'include',
   }),

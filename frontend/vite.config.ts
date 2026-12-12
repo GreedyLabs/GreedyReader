@@ -41,7 +41,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        globIgnores: ['og-image.png', 'og-image.svg'],
+        globIgnores: ['og-image.png', 'og-image.svg', 'runtime-config.js'],
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
           {
