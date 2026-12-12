@@ -1,11 +1,11 @@
 import { type Request, type Response, type NextFunction } from 'express'
 import { getAuth } from '@clerk/express'
-import { type AuthentikConfig, readAuthCookie, sessionCookie } from '../auth/authentik.js'
+import { type AuthentikConfig, readAuthCookie } from '../auth/authentik.js'
 import { getSessionOwner } from '../auth/store.js'
 
 export function requireAuth(config: AuthentikConfig | null) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const token = !req.get('Authorization') && readAuthCookie(req, sessionCookie)
+    const token = config && !req.get('Authorization') && readAuthCookie(req, config.sessionCookie)
     const sessionOwner = config && token ? getSessionOwner(config.issuer, token) : undefined
     const userId = sessionOwner ?? getAuth(req).userId
     if (!userId) {

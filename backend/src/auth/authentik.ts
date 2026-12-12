@@ -2,8 +2,6 @@ import type { CookieOptions, Request } from 'express'
 import * as oidc from 'openid-client'
 
 export const authentikCallbackPath = '/api/auth/authentik/callback'
-export const flowCookie = 'greedyreader_oidc_state'
-export const sessionCookie = 'greedyreader_session'
 
 export function readAuthCookie(req: Request, name: string) {
   const prefix = `${name}=`
@@ -40,10 +38,18 @@ export function readAuthentikConfig() {
     })
     return client
   }
-  const cookie: CookieOptions = {
-    httpOnly: true, secure: !localCallback, sameSite: 'lax', path: '/api',
+  const secure = !localCallback
+  // The __Host- prefix prevents sibling domains from setting either production cookie.
+  const prefix = secure ? '__Host-' : ''
+  const cookie: CookieOptions = { httpOnly: true, secure, sameSite: 'lax', path: secure ? '/' : '/api' }
+  return {
+    issuer: issuer.href,
+    redirectUri,
+    cookie,
+    flowCookie: prefix + 'greedyreader_oidc_state',
+    sessionCookie: prefix + 'greedyreader_session',
+    getClient,
   }
-  return { issuer: issuer.href, redirectUri, cookie, getClient }
 }
 
 export type AuthentikConfig = NonNullable<ReturnType<typeof readAuthentikConfig>>

@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import { getAuth } from '@clerk/express'
 import * as oidc from 'openid-client'
-import { type AuthentikConfig, flowCookie, sessionCookie, readAuthCookie } from '../auth/authentik.js'
+import { type AuthentikConfig, readAuthCookie } from '../auth/authentik.js'
 import {
   findOwner, flowDuration, getSessionOwner, hasLinkedAccount, issueSession, linkIdentity,
   revokeSession, saveFlow, sessionDuration, takeFlow,
@@ -28,7 +28,7 @@ async function startFlow(res: Response, config: AuthentikConfig, clerkUserId: st
     ...(clerkUserId ? { prompt: 'login' } : {}),
   })
   saveFlow(state, verifier, nonce, clerkUserId)
-  res.cookie(flowCookie, state, { ...config.cookie, maxAge: flowDuration })
+  res.cookie(config.flowCookie, state, { ...config.cookie, maxAge: flowDuration })
   return authorization.href
 }
 
@@ -46,7 +46,7 @@ export function createAuthentikRouter(config: AuthentikConfig | null) {
   })
 
   router.get('/session', (req, res) => {
-    const token = readAuthCookie(req, sessionCookie)
+    const token = config && readAuthCookie(req, config.sessionCookie)
     const authenticated = Boolean(config && token && getSessionOwner(config.issuer, token))
     const clerkUserId = config ? getAuth(req).userId : null
     const linked = Boolean(config && clerkUserId && hasLinkedAccount(config.issuer, clerkUserId))
@@ -80,11 +80,11 @@ export function createAuthentikRouter(config: AuthentikConfig | null) {
     const callback = new URL(config.redirectUri)
     callback.search = new URL(req.originalUrl, config.redirectUri.origin).search
     const state = callback.searchParams.get('state')
-    if (!state || state !== readAuthCookie(req, flowCookie)) {
+    if (!state || state !== readAuthCookie(req, config.flowCookie)) {
       redirectWithError(res, config, 'login')
       return
     }
-    res.clearCookie(flowCookie, config.cookie)
+    res.clearCookie(config.flowCookie, config.cookie)
     const flow = takeFlow(state)
     if (!flow) {
       redirectWithError(res, config, 'login')
@@ -114,9 +114,9 @@ export function createAuthentikRouter(config: AuthentikConfig | null) {
         return
       }
 
-      const previousToken = readAuthCookie(req, sessionCookie)
+      const previousToken = readAuthCookie(req, config.sessionCookie)
       if (previousToken) revokeSession(previousToken)
-      res.cookie(sessionCookie, issueSession(userId), { ...config.cookie, maxAge: sessionDuration })
+      res.cookie(config.sessionCookie, issueSession(userId), { ...config.cookie, maxAge: sessionDuration })
       res.redirect(new URL('/', config.redirectUri.origin).href)
     } catch {
       redirectWithError(res, config, 'login', linking)
@@ -125,9 +125,9 @@ export function createAuthentikRouter(config: AuthentikConfig | null) {
 
   router.post('/authentik/logout', (req, res) => {
     if (!sameOrigin(req, res, config)) return
-    const token = readAuthCookie(req, sessionCookie)
+    const token = readAuthCookie(req, config.sessionCookie)
     if (token) revokeSession(token)
-    res.clearCookie(sessionCookie, config.cookie)
+    res.clearCookie(config.sessionCookie, config.cookie)
     res.sendStatus(204)
   })
 
