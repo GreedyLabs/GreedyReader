@@ -15,8 +15,8 @@ const queryClient = new QueryClient({
 
 function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#f7f5fb] bg-[radial-gradient(ellipse_at_50%_24%,#f0eaf9,transparent_58%)] px-4 py-6">
-      <div className="grid min-h-[18rem] w-full max-w-sm place-items-center rounded-[18px] border border-[#e2ddea] bg-white p-5 text-[#21182c] shadow-[0_1px_2px_#21182c0a,0_18px_48px_#3120490d] sm:p-[30px]">
+    <main className="grid min-h-dvh place-items-center bg-white px-4 py-6">
+      <div className="grid min-h-[13.5rem] w-full max-w-[23rem] place-items-center rounded-2xl border border-[#dce1e6] bg-white p-5 text-[#171a1e] shadow-[0_1px_2px_#14191f0a,0_12px_36px_#14191f0d] sm:p-[30px]">
         {children}
       </div>
     </main>
@@ -26,8 +26,8 @@ function AuthShell({ children }: { children: ReactNode }) {
 function AuthProgress() {
   return (
     <AuthShell>
-      <p role="status" className="flex flex-col items-center gap-2.5 text-center text-sm font-medium text-[#625970]">
-        <span aria-hidden="true" className="size-5 shrink-0 rounded-full border-2 border-[#e2ddea] border-t-[#6940b4] motion-safe:animate-spin" />
+      <p role="status" className="flex flex-col items-center gap-2.5 text-center text-sm font-medium leading-[1.5] text-[#606871]">
+        <span aria-hidden="true" className="size-5 shrink-0 rounded-full border-2 border-[#dce1e6] border-t-[#2a664e] motion-safe:animate-spin" />
         로그인 중…
       </p>
     </AuthShell>
@@ -64,14 +64,13 @@ function SignInPage() {
   const title = !canSignIn
     ? '로그인 서비스에 연결할 수 없습니다'
     : failure ? '로그인을 완료하지 못했습니다' : '로그아웃했습니다'
-  const actionClassName = 'inline-flex min-h-12 w-full items-center justify-center rounded-[10px] bg-[#6940b4] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#59359a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6940b4]'
+  const actionClassName = 'inline-flex min-h-11 w-full items-center justify-center rounded-[10px] bg-[#2a664e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#214f3d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a664e]'
 
   return (
     <AuthShell>
       <section aria-labelledby="sign-in-state" className="flex w-full flex-col items-center gap-5 text-center">
-        <img src="/pwa-192x192.png" alt="" width={44} height={44} className="size-11" />
         <div role={failed ? 'alert' : 'status'}>
-          <h1 id="sign-in-state" className="text-xl font-semibold leading-snug tracking-tight">
+          <h1 id="sign-in-state" className="text-lg font-semibold leading-snug tracking-tight">
             {title}
           </h1>
         </div>
