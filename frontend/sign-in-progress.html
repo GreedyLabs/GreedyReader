@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>GreedyReader</title>
+    <link rel="stylesheet" href="/src/auth-progress.css" />
+    <noscript><meta http-equiv="refresh" content="0;url=/api/auth/authentik/login" /></noscript>
+  </head>
+  <body class="sign-in-progress-page">
+    <main class="reader-auth-shell">
+      <div class="reader-auth-card">
+        <p class="reader-auth-progress" role="status">
+          <span class="reader-auth-spinner" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span data-sign-in-message>Signing in…</span>
+        </p>
+      </div>
+    </main>
+    <script type="module" src="/src/sign-in-entry.ts"></script>
+  </body>
+</html>

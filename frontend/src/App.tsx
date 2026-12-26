@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { createBrowserRouter, RouterProvider, Navigate, useSearchParams } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { createBrowserRouter, RouterProvider, Link, Navigate, useSearchParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from '@/components/Layout'
 import BooksPage from '@/pages/BooksPage'
@@ -8,6 +8,8 @@ import AIPage from '@/pages/AIPage'
 import StatsPage from '@/pages/StatsPage'
 import { ReaderAuthProvider, useReaderAuth } from '@/hooks/useReaderAuth'
 import { authentikApi } from '@/lib/api'
+import { redirectAfterPaint, signInMessage } from './sign-in-progress'
+import './auth-progress.css'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 1000 * 60 * 5, retry: 1 } },
@@ -15,8 +17,8 @@ const queryClient = new QueryClient({
 
 function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-white px-4 py-6">
-      <div className="grid min-h-[13.5rem] w-full max-w-[23rem] place-items-center rounded-2xl border border-[#dce1e6] bg-white p-5 text-[#171a1e] shadow-[0_1px_2px_#14191f0a,0_12px_36px_#14191f0d] sm:p-[30px]">
+    <main className="reader-auth-shell">
+      <div className="reader-auth-card">
         {children}
       </div>
     </main>
@@ -24,11 +26,12 @@ function AuthShell({ children }: { children: ReactNode }) {
 }
 
 function AuthProgress() {
+  const { lang, text } = signInMessage()
   return (
     <AuthShell>
-      <p role="status" className="flex flex-col items-center gap-2.5 text-center text-sm font-medium leading-[1.5] text-[#606871]">
-        <span aria-hidden="true" className="size-5 shrink-0 rounded-full border-2 border-[#dce1e6] border-t-[#2a664e] motion-safe:animate-spin" />
-        로그인 중…
+      <p role="status" className="reader-auth-progress" lang={lang}>
+        <span className="reader-auth-spinner" aria-hidden="true"><span /><span /><span /></span>
+        {text}
       </p>
     </AuthShell>
   )
@@ -51,15 +54,12 @@ function SignInPage() {
   const signedOut = params.get('signed_out') === '1'
   const canSignIn = isLoaded && !isSignedIn && authentikEnabled && !authentikUnavailable
   const redirecting = !failure && !signedOut
-  const hasRedirected = useRef(false)
 
   useEffect(() => {
-    if (!redirecting || hasRedirected.current) return
-    hasRedirected.current = true
-    window.location.replace(authentikApi.loginUrl)
+    if (redirecting) return redirectAfterPaint(authentikApi.loginUrl)
   }, [redirecting])
 
-  if (redirecting) return null
+  if (redirecting) return <AuthProgress />
   if (isSignedIn) return <Navigate to="/" replace />
   if (!isLoaded) return <AuthProgress />
 
@@ -78,7 +78,7 @@ function SignInPage() {
           </h1>
         </div>
         {canSignIn ? (
-          <a href={authentikApi.loginUrl} className={actionClassName}>다시 로그인</a>
+          <Link to="/sign-in" replace className={actionClassName}>다시 로그인</Link>
         ) : (
           <button type="button" onClick={() => window.location.reload()} className={actionClassName}>
             다시 시도

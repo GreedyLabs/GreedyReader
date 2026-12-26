@@ -41,7 +41,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        globIgnores: ['og-image.png', 'og-image.svg'],
+        globIgnores: ['og-image.png', 'og-image.svg', 'sign-in-progress.html'],
         navigateFallbackDenylist: [/^\/api/, /^\/sign-in\/?$/],
         runtimeCaching: [
           {
@@ -56,6 +56,14 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        app: path.resolve(__dirname, 'index.html'),
+        signIn: path.resolve(__dirname, 'sign-in-progress.html'),
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
