@@ -38,8 +38,9 @@ function AuthProgress() {
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, authentikUnavailable } = useReaderAuth()
   if (!isLoaded) return <AuthProgress />
-  if (authentikUnavailable) return <Navigate to="/sign-in?authentik_error=login" replace />
-  if (!isSignedIn) return <Navigate to="/sign-in" replace />
+  if (!isSignedIn) {
+    return <Navigate to={authentikUnavailable ? '/sign-in?authentik_error=login' : '/sign-in'} replace />
+  }
   return <>{children}</>
 }
 
