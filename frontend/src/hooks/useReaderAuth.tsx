@@ -25,7 +25,7 @@ export function ReaderAuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     await authentikApi.logout()
     queryClient.clear()
-    window.location.replace('/sign-in')
+    window.location.replace('/sign-in?signed_out=1')
   }
 
   return (
