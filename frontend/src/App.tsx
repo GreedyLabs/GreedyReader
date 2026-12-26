@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { createBrowserRouter, RouterProvider, Navigate, useSearchParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from '@/components/Layout'
@@ -13,21 +13,31 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 1000 * 60 * 5, retry: 1 } },
 })
 
-function AuthProgress({ message }: { message: string }) {
+function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-gray-50 px-6">
-      <p role="status" className="flex items-center gap-2.5 text-sm text-gray-600">
-        <span aria-hidden="true" className="size-3.5 shrink-0 rounded-full border-2 border-violet-200 border-t-violet-700 motion-safe:animate-spin" />
-        {message}
-      </p>
+    <main className="grid min-h-dvh place-items-center bg-[#f7f5fb] bg-[radial-gradient(ellipse_at_50%_24%,#f0eaf9,transparent_58%)] px-4 py-6">
+      <div className="grid min-h-[18rem] w-full max-w-sm place-items-center rounded-[18px] border border-[#e2ddea] bg-white p-5 text-[#21182c] shadow-[0_1px_2px_#21182c0a,0_18px_48px_#3120490d] sm:p-[30px]">
+        {children}
+      </div>
     </main>
+  )
+}
+
+function AuthProgress() {
+  return (
+    <AuthShell>
+      <p role="status" className="flex flex-col items-center gap-2.5 text-center text-sm font-medium text-[#625970]">
+        <span aria-hidden="true" className="size-5 shrink-0 rounded-full border-2 border-[#e2ddea] border-t-[#6940b4] motion-safe:animate-spin" />
+        로그인 중…
+      </p>
+    </AuthShell>
   )
 }
 
 // 로그인 안 된 상태면 /sign-in 으로 보내는 래퍼
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn } = useReaderAuth()
-  if (!isLoaded) return <AuthProgress message="로그인 상태 확인 중…" />
+  if (!isLoaded) return <AuthProgress />
   if (!isSignedIn) return <Navigate to="/sign-in" replace />
   return <>{children}</>
 }
@@ -48,24 +58,20 @@ function SignInPage() {
   }, [redirecting])
 
   if (isSignedIn) return <Navigate to="/" replace />
-  if (!isLoaded) return <AuthProgress message="로그인 상태 확인 중…" />
-  if (redirecting) return <AuthProgress message="로그인 화면으로 이동 중…" />
+  if (!isLoaded || redirecting) return <AuthProgress />
 
   const failed = Boolean(failure) || !canSignIn
   const title = !canSignIn
     ? '로그인 서비스에 연결할 수 없습니다'
     : failure ? '로그인을 완료하지 못했습니다' : '로그아웃했습니다'
-  const actionClassName = 'mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700'
+  const actionClassName = 'inline-flex min-h-12 w-full items-center justify-center rounded-[10px] bg-[#6940b4] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#59359a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6940b4]'
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-gray-50 px-5 py-10">
-      <section aria-labelledby="sign-in-state" className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <img src="/ico_a2.svg" alt="" width={32} height={32} className="shrink-0" />
-          <p className="text-sm font-semibold text-violet-900">GreedyReader</p>
-        </div>
-        <div role={failed ? 'alert' : 'status'} className="mt-5">
-          <h1 id="sign-in-state" className="text-xl font-semibold leading-snug tracking-tight text-gray-900">
+    <AuthShell>
+      <section aria-labelledby="sign-in-state" className="flex w-full flex-col items-center gap-5 text-center">
+        <img src="/pwa-192x192.png" alt="" width={44} height={44} className="size-11" />
+        <div role={failed ? 'alert' : 'status'}>
+          <h1 id="sign-in-state" className="text-xl font-semibold leading-snug tracking-tight">
             {title}
           </h1>
         </div>
@@ -77,7 +83,7 @@ function SignInPage() {
           </button>
         )}
       </section>
-    </main>
+    </AuthShell>
   )
 }
 
