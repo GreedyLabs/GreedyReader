@@ -42,14 +42,21 @@ export function createAuthentikRouter(config: AuthentikConfig) {
     next()
   })
 
-  router.get('/session', (req, res) => {
+  function sessionOwner(req: Request) {
     const token = readAuthCookie(req, config.sessionCookie)
-    const authenticated = Boolean(token && getSessionOwner(config.issuer, token))
-    res.json({ authentikEnabled: true, authenticated, linked: false })
+    return token && getSessionOwner(config.issuer, token)
+  }
+
+  router.get('/session', (req, res) => {
+    res.json({ authentikEnabled: true, authenticated: Boolean(sessionOwner(req)), linked: false })
   })
 
-  router.get('/authentik/login', async (_req, res) => {
+  router.get('/authentik/login', async (req, res) => {
     try {
+      if (sessionOwner(req)) {
+        res.redirect(new URL('/', config.redirectUri.origin).href)
+        return
+      }
       res.redirect(await startFlow(res, config))
     } catch {
       redirectWithError(res, config)

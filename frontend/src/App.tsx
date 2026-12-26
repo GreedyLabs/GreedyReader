@@ -36,8 +36,9 @@ function AuthProgress() {
 
 // 로그인 안 된 상태면 /sign-in 으로 보내는 래퍼
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isLoaded, isSignedIn } = useReaderAuth()
+  const { isLoaded, isSignedIn, authentikUnavailable } = useReaderAuth()
   if (!isLoaded) return <AuthProgress />
+  if (authentikUnavailable) return <Navigate to="/sign-in?authentik_error=login" replace />
   if (!isSignedIn) return <Navigate to="/sign-in" replace />
   return <>{children}</>
 }
@@ -48,7 +49,7 @@ function SignInPage() {
   const failure = params.get('authentik_error')
   const signedOut = params.get('signed_out') === '1'
   const canSignIn = isLoaded && !isSignedIn && authentikEnabled && !authentikUnavailable
-  const redirecting = canSignIn && !failure && !signedOut
+  const redirecting = !failure && !signedOut
   const hasRedirected = useRef(false)
 
   useEffect(() => {
@@ -57,8 +58,9 @@ function SignInPage() {
     window.location.replace(authentikApi.loginUrl)
   }, [redirecting])
 
+  if (redirecting) return null
   if (isSignedIn) return <Navigate to="/" replace />
-  if (!isLoaded || redirecting) return <AuthProgress />
+  if (!isLoaded) return <AuthProgress />
 
   const failed = Boolean(failure) || !canSignIn
   const title = !canSignIn
