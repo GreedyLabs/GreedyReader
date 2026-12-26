@@ -1,4 +1,3 @@
-import { ClerkProvider, SignIn } from '@clerk/react'
 import { createBrowserRouter, RouterProvider, Navigate, useSearchParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from '@/components/Layout'
@@ -26,18 +25,18 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function SignInPage() {
-  const { authentikEnabled, authentikSession, authentikUnavailable, clerkDelayed } = useReaderAuth()
+  const { isLoaded, isSignedIn, authentikEnabled, authentikUnavailable } = useReaderAuth()
   const [params] = useSearchParams()
   const failure = params.get('authentik_error')
-  if (authentikSession) return <Navigate to="/" replace />
+  if (isSignedIn) return <Navigate to="/" replace />
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50 p-5">
+      <h1 className="text-xl font-bold gradient-brand-text">GreedyReader</h1>
+      {!isLoaded && <p role="status" className="text-sm text-gray-600">로딩 중...</p>}
       {failure && (
         <p role="alert" className="max-w-sm text-sm text-red-700">
-          {failure === 'link-required'
-            ? '기존 로그인으로 접속한 뒤 내 계정에서 Authentik을 연결해 주세요.'
-            : 'Authentik 로그인에 실패했습니다. 다시 시도해 주세요.'}
+          Authentik 로그인에 실패했습니다. 다시 시도해 주세요.
         </p>
       )}
       {authentikEnabled && (
@@ -45,15 +44,14 @@ function SignInPage() {
           Authentik으로 로그인
         </a>
       )}
-      {(authentikUnavailable || clerkDelayed) && (
+      {authentikUnavailable && (
         <div role="status" className="max-w-sm space-y-2 text-center text-sm text-gray-700">
-          <p>{clerkDelayed ? '기존 로그인 화면을 불러오는 데 시간이 걸리고 있습니다.' : 'Authentik 연결 상태를 확인할 수 없습니다.'}</p>
+          <p>Authentik 연결 상태를 확인할 수 없습니다.</p>
           <button type="button" onClick={() => window.location.reload()} className="font-medium text-violet-700 underline">
             다시 시도
           </button>
         </div>
       )}
-      {!clerkDelayed && <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/" />}
     </div>
   )
 }
@@ -76,18 +74,11 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
-  const publishableKey = window.greedyReaderConfig?.clerkPublishableKey || import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-  if (!publishableKey) {
-    return <p role="alert" className="p-6 text-center">로그인 설정을 불러올 수 없습니다. 새로고침한 뒤 다시 시도해 주세요.</p>
-  }
-
   return (
-    <ClerkProvider publishableKey={publishableKey}>
-      <QueryClientProvider client={queryClient}>
-        <ReaderAuthProvider>
-          <RouterProvider router={router} />
-        </ReaderAuthProvider>
-      </QueryClientProvider>
-    </ClerkProvider>
+    <QueryClientProvider client={queryClient}>
+      <ReaderAuthProvider>
+        <RouterProvider router={router} />
+      </ReaderAuthProvider>
+    </QueryClientProvider>
   )
 }

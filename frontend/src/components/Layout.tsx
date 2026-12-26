@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useSearchParams } from 'react-router-dom'
-import { UserButton } from '@clerk/react'
+import { NavLink, Outlet } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import InstallPrompt from '@/components/InstallPrompt'
 import UpdatePrompt from '@/components/UpdatePrompt'
@@ -14,15 +13,15 @@ const NAV_ITEMS = [
 ]
 
 function AccountControls() {
-  const { authentikEnabled, authentikSession, linked, linkAuthentik, signOutAuthentik } = useReaderAuth()
+  const { signOut } = useReaderAuth()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
-  async function run(action: () => Promise<void>) {
+  async function handleSignOut() {
     setPending(true)
     setError('')
     try {
-      await action()
+      await signOut()
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : '계정 요청에 실패했습니다.')
       setPending(false)
@@ -31,31 +30,15 @@ function AccountControls() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {authentikSession ? (
-        <button type="button" className="text-xs text-gray-600" disabled={pending} onClick={() => void run(signOutAuthentik)}>
-          로그아웃
-        </button>
-      ) : (
-        <>
-          <UserButton />
-          {authentikEnabled && (
-            <button type="button" className="text-xs text-violet-700 disabled:text-gray-500"
-              disabled={pending || linked} onClick={() => void run(linkAuthentik)}>
-              {linked ? 'Authentik 연결됨' : 'Authentik 연결'}
-            </button>
-          )}
-          {!authentikEnabled && <span className="hidden text-xs text-gray-500 md:inline">내 계정</span>}
-        </>
-      )}
+      <button type="button" className="text-xs text-gray-600" disabled={pending} onClick={() => void handleSignOut()}>
+        로그아웃
+      </button>
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
     </div>
   )
 }
 
 export default function Layout() {
-  const [params] = useSearchParams()
-  const authentikError = params.get('authentik_error')
-
   return (
     <div className="flex h-screen bg-gray-50">
 
@@ -106,14 +89,6 @@ export default function Layout() {
           <h1 className="text-base font-bold gradient-brand-text">GreedyReader</h1>
           <AccountControls />
         </header>
-
-        {authentikError && (
-          <p role="alert" className="border-b border-red-100 bg-red-50 p-3 text-sm text-red-700">
-            {authentikError === 'link-conflict'
-              ? '이 Authentik 계정 또는 기존 계정에 이미 연결된 로그인이 있습니다.'
-              : 'Authentik 연결을 완료할 수 없습니다. 내 계정에서 다시 시도해 주세요.'}
-          </p>
-        )}
 
         {/* 스크롤 가능한 콘텐츠 — 모바일은 하단 탭바 높이만큼 여백 */}
         <main className="flex-1 overflow-auto pb-20 md:pb-0">

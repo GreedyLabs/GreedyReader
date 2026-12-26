@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useReaderAuth } from '@/hooks/useReaderAuth'
 import { cn } from '@/lib/utils'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useBookSearch } from '@/hooks/useBookSearch'
@@ -41,7 +40,6 @@ const STATUS_OPTIONS: { value: Book['status']; label: string }[] = [
 
 export default function AddBookModal({ onClose }: Props) {
   const navigate = useNavigate()
-  const { getToken } = useReaderAuth()
   const [query, setQuery]       = useState('')
   const [selected, setSelected] = useState<BookSearchResult | null>(null)
   const [status, setStatus]     = useState<Book['status']>('wish')
@@ -135,8 +133,7 @@ export default function AddBookModal({ onClose }: Props) {
     })
 
     if (memo.trim()) {
-      const token = await getToken()
-      await memosApi.create(book.id, { content: memo.trim() }, token)
+      await memosApi.create(book.id, { content: memo.trim() })
     }
 
     onClose()

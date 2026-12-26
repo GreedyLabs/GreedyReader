@@ -1,6 +1,5 @@
 import express from 'express'
 import cors from 'cors'
-import { clerkMiddleware } from '@clerk/express'
 import { requireAuth } from './middleware/auth.js'
 import { healthRouter } from './routes/health.js'
 import { booksRouter } from './routes/books.js'
@@ -15,16 +14,11 @@ export function createApp() {
   const authentik = readAuthentikConfig()
   const authorize = requireAuth(authentik)
 
-  // 개발 중 Vite가 다른 포트를 쓸 수 있어서 localhost는 모두 허용 (기본 3002)
-  const configuredOrigins = [process.env.FRONTEND_URL, authentik?.redirectUri.origin].filter(
+  const allowedOrigins = [authentik.redirectUri.origin, process.env.FRONTEND_URL].filter(
     (origin): origin is string => Boolean(origin),
   )
-  const allowedOrigins = configuredOrigins.length ? configuredOrigins : [/^http:\/\/localhost:\d+$/]
-  app.use(cors({ origin: allowedOrigins, credentials: Boolean(authentik) }))
+  app.use(cors({ origin: allowedOrigins, credentials: true }))
   app.use(express.json())
-
-  // Clerk: 모든 요청에서 토큰을 파싱해 req.auth 에 붙여줌
-  app.use(clerkMiddleware())
 
   app.use('/health', healthRouter)
   app.use('/api/auth', createAuthentikRouter(authentik))

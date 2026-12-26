@@ -50,7 +50,7 @@ export const authentikFlows = sqliteTable('authentik_flows', {
   stateHash: text('state_hash').primaryKey(),
   verifier: text('verifier').notNull(),
   nonce: text('nonce').notNull(),
-  clerkUserId: text('clerk_user_id'),
+  legacyLinkUserId: text('clerk_user_id'),
   expiresAt: integer('expires_at').notNull(),
 })
 

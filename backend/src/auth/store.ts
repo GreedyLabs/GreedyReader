@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { and, eq, gt, lte } from 'drizzle-orm'
 import { db } from '../db/index.js'
 import { authentikFlows, authentikIdentities, authentikSessions } from '../db/schema.js'
@@ -10,10 +10,10 @@ function hash(token: string) {
   return createHash('sha256').update(token).digest('hex')
 }
 
-export function saveFlow(state: string, verifier: string, nonce: string, clerkUserId: string | null) {
+export function saveFlow(state: string, verifier: string, nonce: string) {
   const now = Date.now()
   db.delete(authentikFlows).where(lte(authentikFlows.expiresAt, now)).run()
-  db.insert(authentikFlows).values({ stateHash: hash(state), verifier, nonce, clerkUserId, expiresAt: now + flowDuration }).run()
+  db.insert(authentikFlows).values({ stateHash: hash(state), verifier, nonce, expiresAt: now + flowDuration }).run()
 }
 
 export function takeFlow(state: string) {
@@ -23,21 +23,23 @@ export function takeFlow(state: string) {
     .get()
 }
 
-export function findOwner(issuer: string, subject: string) {
+function findOwner(issuer: string, subject: string) {
   return db.select({ userId: authentikIdentities.userId }).from(authentikIdentities)
     .where(and(eq(authentikIdentities.issuer, issuer), eq(authentikIdentities.subject, subject)))
     .get()?.userId
 }
 
-export function hasLinkedAccount(issuer: string, userId: string) {
-  return Boolean(db.select({ userId: authentikIdentities.userId }).from(authentikIdentities)
-    .where(and(eq(authentikIdentities.issuer, issuer), eq(authentikIdentities.userId, userId)))
-    .get())
-}
+export function getOrCreateOwner(issuer: string, subject: string) {
+  const existingOwner = findOwner(issuer, subject)
+  if (existingOwner) return existingOwner
 
-export function linkIdentity(issuer: string, subject: string, clerkUserId: string) {
-  db.insert(authentikIdentities).values({ issuer, subject, userId: clerkUserId }).onConflictDoNothing().run()
-  return findOwner(issuer, subject) === clerkUserId
+  db.insert(authentikIdentities)
+    .values({ issuer, subject, userId: randomUUID() })
+    .onConflictDoNothing({ target: [authentikIdentities.issuer, authentikIdentities.subject] })
+    .run()
+  const owner = findOwner(issuer, subject)
+  if (!owner) throw new Error('Could not load the Authentik account owner')
+  return owner
 }
 
 export function issueSession(userId: string) {

@@ -12,9 +12,6 @@ export function readAuthCookie(req: Request, name: string) {
 
 export function readAuthentikConfig() {
   const { AUTHENTIK_ISSUER, AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, AUTHENTIK_REDIRECT_URI } = process.env
-  if (![AUTHENTIK_ISSUER, AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, AUTHENTIK_REDIRECT_URI].some(Boolean)) {
-    return null
-  }
   if (!AUTHENTIK_ISSUER || !AUTHENTIK_CLIENT_ID || !AUTHENTIK_CLIENT_SECRET || !AUTHENTIK_REDIRECT_URI) {
     throw new Error('GreedyReader requires all four Authentik OIDC settings')
   }
@@ -52,4 +49,4 @@ export function readAuthentikConfig() {
   }
 }
 
-export type AuthentikConfig = NonNullable<ReturnType<typeof readAuthentikConfig>>
+export type AuthentikConfig = ReturnType<typeof readAuthentikConfig>
